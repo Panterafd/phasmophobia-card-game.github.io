@@ -1,516 +1,273 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>Phasmophobia Card Game</title>
-<link rel="icon" type="image/png" href="11111.png">
-<style>
-  :root{
-    --bg:#000;
-    --text:#fff;
-    --muted:#bdbdbd;
-    --accent:#9be2ff;
-    --danger:#ff4d4d;
-    --card-bg:#111;
-    --card-border:#333;
-  }
-
-  html,body{
-    height:100%;
-    margin:0;
-    font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif;
-    background: radial-gradient(1200px 600px at 10% 10%, rgba(50,50,50,0.06), transparent),
-                linear-gradient(180deg, rgba(0,0,0,1), rgba(5,5,5,1));
-    color:var(--text);
-  }
-
-  .app{
-    min-height:100%;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    padding:36px;
-    box-sizing:border-box;
-  }
-
-  .panel{
-    width:100%;
-    max-width:920px;
-    background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
-    border-radius:12px;
-    padding:20px;
-    box-shadow: 0 8px 30px rgba(0,0,0,0.8);
-    border:1px solid rgba(255,255,255,0.03);
-  }
-
-  header{
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    gap:12px;
-  }
-  h1{
-    margin:0;
-    font-size:20px;
-    letter-spacing:0.6px;
-  }
-  .subtitle{
-    color:var(--muted);
-    font-size:13px;
-  }
-
-  .top-row{
-    display:flex;
-    gap:12px;
-    margin-top:14px;
-    flex-wrap:wrap;
-  }
-
-  .controls{
-    display:flex;
-    gap:10px;
-    align-items:center;
-  }
-
-  button{
-    background:transparent;
-    border:1px solid var(--card-border);
-    color:var(--text);
-    padding:10px 14px;
-    border-radius:8px;
-    cursor:pointer;
-    font-weight:600;
-  }
-  button:hover{ transform:translateY(-2px); }
-  button:active{ transform:translateY(0); }
-  button.primary{
-    background:linear-gradient(180deg, rgba(155,226,255,0.06), rgba(155,226,255,0.03));
-    border-color: rgba(155,226,255,0.18);
-  }
-  button.danger{
-    background: linear-gradient(180deg, rgba(255,77,77,0.06), rgba(255,77,77,0.03));
-    border-color: rgba(255,77,77,0.18);
-  }
-  button:disabled{
-    opacity:0.35;
-    cursor:not-allowed;
-    transform:none;
-  }
-
-  .status{
-    margin-left:auto;
-    display:flex;
-    gap:10px;
-    align-items:center;
-  }
-
-  .counter{
-    background:rgba(255,255,255,0.02);
-    border:1px solid rgba(255,255,255,0.02);
-    padding:8px 12px;
-    border-radius:8px;
-    min-width:120px;
-    text-align:center;
-  }
-  .counter .label{ font-size:12px; color:var(--muted); }
-  .counter .value{ font-size:18px; font-weight:700; margin-top:4px; }
-
-  .game-area{
-    display:flex;
-    gap:18px;
-    margin-top:20px;
-    align-items:flex-start;
-  }
-
-  .deck-area{
-    width:320px;
-    display:flex;
-    flex-direction:column;
-    gap:12px;
-    align-items:center;
-  }
-
-  .card{
-    width:260px;
-    height:150px;
-    border-radius:10px;
-    background:var(--card-bg);
-    border:1px solid var(--card-border);
-    display:flex;
-    flex-direction:column;
-    justify-content:center;
-    align-items:center;
-    box-shadow: 0 6px 20px rgba(0,0,0,0.6);
-    position:relative;
-    overflow:hidden;
-    transition:transform 300ms ease, box-shadow 300ms ease;
-  }
-  .card.big{ width:100%; height:220px; }
-  .card.drawn{
-    transform:translateY(-10px) rotate(-1deg);
-    box-shadow: 0 14px 40px rgba(0,0,0,0.75);
-  }
-  .card .type{ font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:1px; }
-  .card .name{ font-size:20px; font-weight:800; margin-top:6px; text-align:center; }
-
-  .clues{
-    width:100%;
-    background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.01));
-    border:1px solid rgba(255,255,255,0.02);
-    padding:12px;
-    border-radius:10px;
-    display:flex;
-    gap:8px;
-    flex-wrap:wrap;
-  }
-  .clue{
-    padding:8px 10px;
-    border-radius:8px;
-    background:rgba(255,255,255,0.02);
-    border:1px solid rgba(255,255,255,0.02);
-    font-weight:700;
-    font-size:13px;
-  }
-
-  .log{
-    flex:1;
-    min-height:220px;
-    background:rgba(255,255,255,0.015);
-    border-radius:10px;
-    padding:12px;
-    border:1px solid rgba(255,255,255,0.02);
-    overflow:auto;
-  }
-  .log-entry{
-    margin-bottom:8px;
-    font-size:13px;
-  }
-  .log-entry.time{ color:var(--muted); font-size:12px; margin-right:8px; }
-  .log-entry.event{ color:var(--text); }
-
-  .danger-msg{
-    color:var(--danger);
-    font-weight:800;
-    background: rgba(255,77,77,0.04);
-    border:1px solid rgba(255,77,77,0.06);
-    padding:8px 10px;
-    border-radius:8px;
-    display:inline-block;
-  }
-
-  footer{
-    margin-top:16px;
-    color:var(--muted);
-    font-size:13px;
-    text-align:center;
-  }
-
-  /* small screens */
-  @media (max-width:720px){
-    .game-area{ flex-direction:column; align-items:stretch; }
-    .deck-area{ width:100%; }
-    .status{ margin-left:0; }
-  }
-
-</style>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Phasmophobia — Card Game</title>
+  <link rel="icon" type="image/png" href="11111.png" />
+  <link rel="stylesheet" href="styles.css" />
+  <script defer src="js/data.js"></script>
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/game.js"></script>
 </head>
-<body>
+<body data-power="on" data-sanity="high" data-hunt="false">
+  <div class="atmosphere-bg" aria-hidden="true"></div>
+  <div class="flashlight-glow" id="flashlight-glow" aria-hidden="true"></div>
+  <div class="scanlines" aria-hidden="true"></div>
+  <div class="vignette" aria-hidden="true"></div>
+
   <div class="app">
-    <div class="panel" role="main" aria-live="polite">
-      <header>
-        <div>
-          <h1>Phasmophobia — Card Game</h1>
-          <div class="subtitle">Собери 3 разные улики или выживи, пока угроза не достигнет 5.</div>
+    <div class="tablet-shell" role="main" aria-live="polite">
+      <!-- Header -->
+      <header class="top-header">
+        <div class="brand">
+          <div class="brand-badge">D.E.A.D. OS v2.4</div>
+          <div>
+            <h1>PHASMOPHOBIA <span class="slash">//</span> CARD GAME</h1>
+            <div class="location-line" id="location-line">Загрузка контракта...</div>
+          </div>
         </div>
 
-        <div class="status" aria-hidden="false">
-          <div class="counter" title="Количество разных улик">
-            <div class="label">Улики (разные)</div>
-            <div id="clue-count" class="value">0</div>
+        <div class="header-actions">
+          <div class="stats-pill" title="Игровая статистика">
+            <span class="stat-item"><span class="stat-lbl">Баланс:</span> <strong id="stat-money">$0</strong></span>
+            <span class="stat-sep">|</span>
+            <span class="stat-item"><span class="stat-lbl">Серия:</span> <strong id="stat-streak">0</strong></span>
+            <span class="stat-sep">|</span>
+            <span class="stat-item"><span class="stat-lbl">Победы:</span> <strong id="stat-wins">0/0</strong></span>
           </div>
-          <div class="counter" title="Уровень угрозы">
-            <div class="label">Угроза</div>
-            <div id="threat-count" class="value">0</div>
-          </div>
+
+          <label class="diff-wrap" for="difficulty-select" title="Сложность контракта">
+            <span class="sr-only">Сложность</span>
+            <select id="difficulty-select" class="diff-select">
+              <option value="amateur">Любитель</option>
+              <option value="professional" selected>Профессионал</option>
+              <option value="nightmare">Кошмар</option>
+            </select>
+          </label>
+
+          <button id="sound-btn" class="icon-btn" type="button" title="Звук [M]" aria-label="Переключить звук">🔊</button>
+          <button id="help-btn" class="icon-btn" type="button" title="Правила игры" aria-label="Правила игры">?</button>
         </div>
       </header>
 
-      <div class="top-row">
-        <div class="controls">
-          <button id="draw-btn" class="primary">Тянуть карту</button>
-          <button id="new-btn">Новая игра</button>
-        </div>
-
-        <div style="margin-left:auto; display:flex; align-items:center; gap:12px;">
-          <div style="text-align:right;">
-            <div style="color:var(--muted); font-size:12px;">Колода</div>
-            <div id="deck-size" style="font-weight:700; font-size:16px;">—</div>
+      <!-- HUD Strip -->
+      <section class="hud-strip" aria-label="Показатели охотника">
+        <div class="hud-card hud-sanity">
+          <div class="hud-head">
+            <span class="hud-label">РАССУДОК</span>
+            <span class="hud-val" id="sanity-val">100%</span>
+          </div>
+          <div class="sanity-track">
+            <div class="sanity-fill" id="sanity-bar" style="width: 100%"></div>
           </div>
         </div>
+
+        <div class="hud-card hud-threat">
+          <div class="hud-head">
+            <span class="hud-label">УГРОЗА ОХОТЫ</span>
+            <span class="hud-val" id="threat-val">0 / 5</span>
+          </div>
+          <div class="threat-pips" id="threat-pips"></div>
+        </div>
+
+        <div class="hud-card hud-emf">
+          <div class="hud-head">
+            <span class="hud-label">ЭМП ДЕТЕКТОР</span>
+            <span class="hud-val" id="emf-val">УР. 1</span>
+          </div>
+          <div class="emf-leds" id="emf-leds" aria-label="Шкала ЭМП">
+            <span class="emf-led" data-lvl="1"></span>
+            <span class="emf-led" data-lvl="2"></span>
+            <span class="emf-led" data-lvl="3"></span>
+            <span class="emf-led" data-lvl="4"></span>
+            <span class="emf-led" data-lvl="5"></span>
+          </div>
+        </div>
+
+        <div class="hud-card hud-status">
+          <div class="hud-head">
+            <span class="hud-label">ОБСТАНОВКА</span>
+            <span class="hud-val">Колода: <span id="deck-size">—</span></span>
+          </div>
+          <div class="status-pills">
+            <span class="pill pill-on" id="power-pill">💡 Свет: ВКЛ</span>
+            <span class="pill" id="crucifix-pill" hidden>✝️ Распятие</span>
+            <span class="pill" id="smudge-pill" hidden>🌿 Дым: 0</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Main Two-Column Investigation Grid -->
+      <div class="main-grid">
+        <!-- Left: Investigation Stage -->
+        <section class="stage-col" aria-label="Зона расследования">
+          <div class="card-stage">
+            <div class="card-scene">
+              <div class="card-3d" id="card-3d">
+                <!-- Card Back -->
+                <div class="card-face card-back">
+                  <div class="card-back-ornament">
+                    <div class="occult-ring"></div>
+                    <div class="back-title">PHASMOPHOBIA</div>
+                    <div class="back-sub">СЛЕДУЮЩАЯ КАРТА</div>
+                  </div>
+                </div>
+                <!-- Card Front -->
+                <div class="card-face card-front" id="card-front" data-category="neutral">
+                  <div class="card-top-bar">
+                    <span class="card-badge" id="card-type">КОНТРАКТ</span>
+                    <span class="card-turn" id="card-turn">ХОД 0</span>
+                  </div>
+                  <div class="card-icon-wrap" id="card-icon"></div>
+                  <h2 class="card-title" id="card-name">Нажмите «Тянуть карту»</h2>
+                  <p class="card-flavor" id="card-flavor">Войдите в дом и соберите 3 разные улики, чтобы определить призрака.</p>
+                  <div class="card-chips" id="card-chips"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Cursed Tarot Interactive Banner -->
+            <div class="cursed-banner" id="cursed-banner" hidden>
+              <div class="cursed-text">
+                <strong>Проклятый предмет: Карта Таро</strong>
+                <span>55% шанс раскрыть улику или укрепить рассудок — либо 45% риск мгновенной охоты!</span>
+              </div>
+              <div class="cursed-actions">
+                <button type="button" class="btn btn-cursed" id="cursed-use-btn">Использовать (Риск)</button>
+                <button type="button" class="btn btn-ghost" id="cursed-skip-btn">Отложить</button>
+              </div>
+            </div>
+
+            <!-- Primary Controls -->
+            <div class="primary-controls">
+              <button id="draw-btn" class="btn btn-primary" type="button">
+                Тянуть карту <kbd>Space</kbd>
+              </button>
+              <button id="breaker-btn" class="btn btn-warning" type="button" hidden>
+                ⚡ Включить щиток <kbd>B</kbd>
+              </button>
+              <button id="new-btn" class="btn btn-ghost" type="button">
+                Новый контракт <kbd>N</kbd>
+              </button>
+            </div>
+          </div>
+
+          <!-- Equipment Bar -->
+          <div class="equipment-panel">
+            <div class="section-title">СНАРЯЖЕНИЕ ОХОТНИКА</div>
+            <div class="equipment-grid">
+              <button type="button" class="equip-btn" id="use-crucifix-btn" title="Положить распятие на пол — остановит следующую охоту">
+                <div class="equip-top">
+                  <span class="equip-icon">✝️</span>
+                  <span class="equip-count" id="crucifix-count">1</span>
+                </div>
+                <div class="equip-name">Распятие <kbd>1</kbd></div>
+                <div class="equip-desc">Блокирует 1 охоту</div>
+              </button>
+
+              <button type="button" class="equip-btn" id="use-smudge-btn" title="Окурить комнату благовонием">
+                <div class="equip-top">
+                  <span class="equip-icon">🌿</span>
+                  <span class="equip-count" id="smudge-count">2</span>
+                </div>
+                <div class="equip-name">Благовоние <kbd>2</kbd></div>
+                <div class="equip-desc">Защита 2 хода, −1 угроза</div>
+              </button>
+
+              <button type="button" class="equip-btn" id="use-pills-btn" title="Принять успокоительное">
+                <div class="equip-top">
+                  <span class="equip-icon">💊</span>
+                  <span class="equip-count" id="pills-count">1</span>
+                </div>
+                <div class="equip-name">Таблетки <kbd>3</kbd></div>
+                <div class="equip-desc">+35% рассудка</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Event Log -->
+          <div class="log-panel">
+            <div class="section-title">ЖУРНАЛ РАССЛЕДОВАНИЯ</div>
+            <div class="log" id="log" tabindex="0" aria-label="Лог событий"></div>
+          </div>
+        </section>
+
+        <!-- Right: Ghost Deduction Journal -->
+        <aside class="journal-col" aria-label="Журнал призраков">
+          <div class="journal-card">
+            <div class="journal-header">
+              <div>
+                <div class="section-title">ЖУРНАЛ ОХОТНИКА</div>
+                <div class="journal-sub">Найденные улики: <strong id="found-count">0 / 3</strong></div>
+              </div>
+              <button type="button" class="btn-mini" id="reset-notes-btn" title="Сбросить ручные пометки исключения">Сброс пометок</button>
+            </div>
+
+            <div class="evidence-list" id="evidence-list"></div>
+
+            <div class="ghosts-header">
+              <div class="section-title">ВОЗМОЖНЫЕ ПРИЗРАКИ</div>
+              <span class="ghosts-match-count" id="ghosts-match-count">12 / 12</span>
+            </div>
+
+            <div class="ghosts-grid" id="ghosts-grid"></div>
+
+            <div class="leave-box">
+              <div class="selected-readout" id="selected-readout">Призрак не выбран</div>
+              <button type="button" class="btn btn-extract" id="extract-btn" disabled>
+                🚐 Уехать в фургоне
+              </button>
+            </div>
+          </div>
+        </aside>
       </div>
-
-      <div class="game-area">
-        <div class="deck-area">
-          <div class="card big" id="current-card" aria-live="polite" aria-atomic="true">
-            <div class="type" id="card-type">—</div>
-            <div class="name" id="card-name">Нажми "Тянуть карту"</div>
-          </div>
-
-          <div style="width:100%;">
-            <div style="margin-bottom:8px; color:var(--muted); font-size:13px;">Собранные улики</div>
-            <div id="clues" class="clues" aria-live="polite"></div>
-          </div>
-        </div>
-
-        <div class="log" id="log" tabindex="0" aria-label="Лог событий"></div>
-      </div>
-
-      <footer>
-        <div id="message-area"></div>
-      </footer>
     </div>
   </div>
 
-<script>
-/*
-  Phasmophobia Card Game
-  - One-file game.
-  - Clue cards add unique clues.
-  - Event cards increase threat; "Ghost attacks" produces red message.
-  - Win: 3 different clues. Lose: threat >= 5.
-*/
+  <!-- Endgame Modal -->
+  <div class="modal-backdrop" id="endgame-modal" hidden>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="endgame-title">
+      <div class="modal-badge" id="endgame-badge">КОНТРАКТ ЗАВЕРШЁН</div>
+      <h2 id="endgame-title">Результат расследования</h2>
+      <p class="modal-subtitle" id="endgame-subtitle"></p>
 
-(function(){
-  // Card definitions
-  const CLUES = [
-    "Фонарик",
-    "EMF",
-    "Камера",
-    "Распятие",
-    "Блокнот"
-  ];
+      <div class="modal-reveal" id="endgame-reveal"></div>
+      <div class="modal-metrics" id="endgame-metrics"></div>
 
-  const EVENTS = [
-    { name: "Шум", danger:false },
-    { name: "Мигание света", danger:false },
-    { name: "Призрак атакует", danger:true },
-    { name: "Дверь захлопнулась", danger:false }
-  ];
+      <div class="modal-actions">
+        <button type="button" class="btn btn-primary" id="modal-new-btn">Следующий контракт</button>
+      </div>
+    </div>
+  </div>
 
-  // Build deck with multiple copies for better playability
-  function buildDeck(){
-    const deck = [];
-    // Add more clue copies (2 copies each)
-    CLUES.forEach(name=>{
-      deck.push({type:'clue', name});
-      deck.push({type:'clue', name});
-    });
-    // Add event copies (3 each)
-    EVENTS.forEach(ev=>{
-      deck.push({type:'event', name:ev.name, danger:ev.danger});
-      deck.push({type:'event', name:ev.name, danger:ev.danger});
-      deck.push({type:'event', name:ev.name, danger:ev.danger});
-    });
-    return shuffle(deck);
-  }
-
-  // Fisher-Yates shuffle
-  function shuffle(arr){
-    for(let i = arr.length - 1; i > 0; i--){
-      const j = Math.floor(Math.random() * (i + 1));
-      [arr[i], arr[j]] = [arr[j], arr[i]];
-    }
-    return arr;
-  }
-
-  // State
-  let deck = [];
-  let discard = [];
-  let cluesSet = new Set();
-  let threat = 0;
-  let gameOver = false;
-
-  // DOM
-  const drawBtn = document.getElementById('draw-btn');
-  const newBtn = document.getElementById('new-btn');
-  const cardTypeEl = document.getElementById('card-type');
-  const cardNameEl = document.getElementById('card-name');
-  const currentCardEl = document.getElementById('current-card');
-  const cluesEl = document.getElementById('clues');
-  const logEl = document.getElementById('log');
-  const clueCountEl = document.getElementById('clue-count');
-  const threatCountEl = document.getElementById('threat-count');
-  const deckSizeEl = document.getElementById('deck-size');
-  const messageArea = document.getElementById('message-area');
-
-  // Initialize game
-  function initGame(){
-    deck = buildDeck();
-    discard = [];
-    cluesSet.clear();
-    threat = 0;
-    gameOver = false;
-    updateUI();
-    clearLog();
-    logEvent("Игра начата. Удачной охоты, охотник!");
-    setCardPlaceholder();
-    enableControls(true);
-    messageArea.innerHTML = "";
-  }
-
-  function setCardPlaceholder(){
-    cardTypeEl.textContent = "Колода";
-    cardNameEl.textContent = "Нажми \"Тянуть карту\"";
-    currentCardEl.classList.remove('drawn');
-  }
-
-  function enableControls(enabled){
-    drawBtn.disabled = !enabled;
-    newBtn.disabled = false;
-  }
-
-  function clearLog(){ logEl.innerHTML = ""; }
-
-  function logEvent(text, type){
-    const time = new Date().toLocaleTimeString();
-    const entry = document.createElement('div');
-    entry.className = 'log-entry';
-    if(type === 'danger'){
-      entry.innerHTML = `<span class="time">[${time}]</span> <span class="event danger-msg">${escapeHtml(text)}</span>`;
-    } else {
-      entry.innerHTML = `<span class="time">[${time}]</span> <span class="event">${escapeHtml(text)}</span>`;
-    }
-    logEl.prepend(entry);
-  }
-
-  // Draw card
-  function drawCard(){
-    if(gameOver) return;
-    if(deck.length === 0){
-      // reshuffle discard into deck
-      deck = shuffle(discard.slice());
-      discard = [];
-      logEvent("Колода закончилась. Перетасовываем сброшенные карты.");
-    }
-    const card = deck.pop();
-    discard.push(card);
-    showCard(card);
-    applyCard(card);
-    updateUI();
-    checkEndgame();
-  }
-
-  function showCard(card){
-    currentCardEl.classList.add('drawn');
-    cardTypeEl.textContent = card.type === 'clue' ? "Улика" : "Событие";
-    cardNameEl.textContent = card.name;
-    // gentle animation reset after short delay
-    setTimeout(()=> currentCardEl.classList.remove('drawn'), 800);
-  }
-
-  function applyCard(card){
-    if(card.type === 'clue'){
-      // add to set
-      const before = cluesSet.size;
-      cluesSet.add(card.name);
-      const after = cluesSet.size;
-      if(after > before){
-        logEvent(`Найдена новая улика: ${card.name}.`);
-      } else {
-        logEvent(`Улика ${card.name} (уже собрана).`);
-      }
-    } else if(card.type === 'event'){
-      // increase threat
-      threat++;
-      if(card.danger){
-        logEvent(`! Атака! ${card.name} — получено повреждение.`, 'danger');
-      } else {
-        logEvent(`Событие: ${card.name}.`);
-      }
-    }
-  }
-
-  function checkEndgame(){
-    if(cluesSet.size >= 3){
-      win();
-    } else if(threat >= 5){
-      lose();
-    }
-  }
-
-  function win(){
-    gameOver = true;
-    updateUI();
-    logEvent("Победа — вы собрали 3 разные улики! Возвращайся в базу.", "win");
-    messageArea.innerHTML = `<div style="color:var(--accent); font-weight:800;">Победа! Вы разоблачили призрака.</div>`;
-    enableControls(false);
-    drawBtn.disabled = true;
-  }
-
-  function lose(){
-    gameOver = true;
-    updateUI();
-    logEvent("Поражение — уровень угрозы достиг критической отметки.", "lose");
-    messageArea.innerHTML = `<div style="color:var(--danger); font-weight:900;">Вы проиграли — слишком много угроз. Убегай!</div>`;
-    enableControls(false);
-    drawBtn.disabled = true;
-  }
-
-  function updateUI(){
-    clueCountEl.textContent = cluesSet.size;
-    threatCountEl.textContent = threat;
-    deckSizeEl.textContent = deck.length;
-    // update clues list
-    cluesEl.innerHTML = "";
-    if(cluesSet.size === 0){
-      const span = document.createElement('div');
-      span.style.color = 'var(--muted)';
-      span.style.fontSize = '13px';
-      span.textContent = "Пока нет собранных улик";
-      cluesEl.appendChild(span);
-    } else {
-      Array.from(cluesSet).forEach(c=>{
-        const el = document.createElement('div');
-        el.className = 'clue';
-        el.textContent = c;
-        cluesEl.appendChild(el);
-      });
-    }
-    // if gameOver, disable draw
-    drawBtn.disabled = gameOver;
-  }
-
-  function escapeHtml(str){
-    return String(str).replace(/[&<>"']/g, s=>{
-      const map = { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' };
-      return map[s];
-    });
-  }
-
-  // Button handlers
-  drawBtn.addEventListener('click', ()=>{
-    drawCard();
-  });
-
-  newBtn.addEventListener('click', ()=>{
-    initGame();
-  });
-
-  // keyboard: space to draw
-  document.addEventListener('keydown', (e)=>{
-    if(e.code === 'Space'){
-      if(!drawBtn.disabled){
-        e.preventDefault();
-        drawCard();
-      }
-    }
-  });
-
-  // start
-  initGame();
-
-})();
-</script>
+  <!-- Help Modal -->
+  <div class="modal-backdrop" id="help-modal" hidden>
+    <div class="modal-dialog modal-help" role="dialog" aria-modal="true" aria-labelledby="help-title">
+      <div class="modal-header-row">
+        <h2 id="help-title">Справочник охотника</h2>
+        <button type="button" class="icon-btn" id="close-help-btn" aria-label="Закрыть справку">✕</button>
+      </div>
+      <div class="help-body">
+        <p><strong>Цель игры:</strong> тяните карты из колоды, собирайте <strong>3 улики</strong> загаданного призрака, определите его в <strong>Журнале</strong> и нажмите <strong>«Уехать в фургоне»</strong> до того, как шкала Угрозы заполнится.</p>
+        <ul>
+          <li><strong>Улики и дедукция:</strong> найденные улики отмечаются автоматически. Ненайденные улики в журнале можно кликать вручную, чтобы вычеркнуть их и сузить круг подозреваемых.</li>
+          <li><strong>Рассудок и темнота:</strong> события и низкий рассудок усиливают опасность охоты. Если выбило пробки, включите щиток (<code>B</code>), иначе каждый ход в темноте истощает рассудок.</li>
+          <li><strong>Снаряжение:</strong>
+            <ul>
+              <li><code>[1] Распятие</code> — кладётся на пол и сжигает 1 будущую Охоту.</li>
+              <li><code>[2] Благовоние</code> — снимает 1 угрозу и защищает от Охоты на 2 хода (для Духа — 4 хода).</li>
+              <li><code>[3] Таблетки</code> — мгновенно восстанавливают +35% рассудка.</li>
+            </ul>
+          </li>
+          <li><strong>Проклятая карта Таро:</strong> вы можете рискнуть (55% шанс найти улику или восстановить рассудок, 45% шанс мгновенной охоты) или безопасно отложить её.</li>
+          <li><strong>Клавиши:</strong> <code>Space</code> — тянуть карту, <code>1/2/3</code> — снаряжение, <code>B</code> — щиток, <code>M</code> — звук, <code>N</code> — новый контракт.</li>
+        </ul>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-primary" id="help-ok-btn">Понятно</button>
+      </div>
+    </div>
+  </div>
 </body>
 </html>
